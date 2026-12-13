@@ -8,6 +8,11 @@ pipeline {
         pollSCM('H/5 * * * *') // fallback if the webhook can't reach Jenkins
     }
 
+    environment {
+        // same project name as the stack started by hand, so Jenkins updates it instead of starting a second copy
+        COMPOSE_PROJECT_NAME = 'teachua-devops'
+    }
+
     options {
         timestamps()
         disableConcurrentBuilds()
@@ -26,12 +31,20 @@ pipeline {
                 }
             }
             post {
-                always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' }
+                always {
+                    // maven runs as root in the container: give target/ back to the jenkins user
+                    sh 'docker run --rm -v "$PWD/backend":/app alpine chown -R $(id -u):$(id -g) /app/target || true'
+                    junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
+                }
             }
         }
 
         stage('Build images') {
             steps {
+                // .env with real passwords lives only on the server, in Jenkins credentials
+                withCredentials([file(credentialsId: 'teachua-env', variable: 'ENV_FILE')]) {
+                    sh 'cp "$ENV_FILE" .env'
+                }
                 sh 'docker compose build'
             }
         }
@@ -39,18 +52,15 @@ pipeline {
         stage('Deploy') {
             when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' } }
             steps {
-                // .env with real passwords lives only on the server, in Jenkins credentials
-                withCredentials([file(credentialsId: 'teachua-env', variable: 'ENV_FILE')]) {
-                    sh 'cp "$ENV_FILE" .env'
-                    sh 'docker compose -f docker-compose.yml -f monitoring/docker-compose.monitoring.yml up -d --remove-orphans'
-                }
+                sh 'docker compose -f docker-compose.yml -f monitoring/docker-compose.monitoring.yml up -d --remove-orphans'
             }
         }
 
         stage('Smoke test') {
             when { expression { env.BRANCH_NAME == null || env.BRANCH_NAME == 'main' } }
             steps {
-                retry(10) {
+                // the VM is slow: backend can need several minutes to start
+                retry(40) {
                     sleep 10
                     sh 'curl -fsS http://localhost:8080/dev/actuator/health'
                 }
