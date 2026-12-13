@@ -52,3 +52,5 @@ docker compose -f docker-compose.yml \
 - Jenkins: credential С‚РёРїСѓ "Secret file" Р· id `teachua-env` (РІРјС–СЃС‚ `.env`).
 
 Демо для відео.
+
+Демо для відео.
