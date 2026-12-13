@@ -56,7 +56,7 @@ jobs:
       - name: Smoke test the stack
         run: |
           docker compose up -d
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             curl -fsS http://localhost:8080/dev/actuator/health && break
             sleep 5
           done
