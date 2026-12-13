@@ -1,0 +1,11 @@
+#cloud-config
+hostname: ${hostname}
+users:
+  - name: ubuntu
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - ${ssh_key}
+package_update: false
+runcmd:
+  - echo "created by terraform" > /etc/motd

@@ -13,7 +13,8 @@
 | 3 | CI/CD на Jenkins, автозапуск при новому коді на GitHub | `Jenkinsfile`, `jenkins/README.md` |
 | 4 | CI/CD на GitHub Actions | `.github/workflows/ci-cd.yml` |
 | 5 | Моніторинг: Prometheus + Grafana | `monitoring/` |
-| 6 | Бот у Discord про новий pull request | `.github/workflows/pr-discord.yml` |
+| 6 | Створити віртуальну машину за допомогою Terraform | `terraform/` |
+| + | Бот у Discord про новий pull request (бонус) | `.github/workflows/pr-discord.yml` |
 
 ## Віртуальна машина
 
