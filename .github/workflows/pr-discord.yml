@@ -1,0 +1,27 @@
+# Task 6: bot that notifies Discord about a new pull request
+name: PR notification to Discord
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send message to Discord
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TITLE: ${{ github.event.pull_request.title }}
+          URL: ${{ github.event.pull_request.html_url }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          HEAD: ${{ github.event.pull_request.head.ref }}
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then echo "DISCORD_WEBHOOK_URL secret is not set"; exit 1; fi
+          desc=$(printf '**%s** opened a pull request in **%s**\n`%s` -> `%s`' "$AUTHOR" "$REPO" "$HEAD" "$BASE")
+          payload=$(jq -n --arg title "PR #$NUMBER: $TITLE" --arg url "$URL" --arg desc "$desc" \
+            '{username: "PR Bot", embeds: [{title: $title, url: $url, description: $desc, color: 5814783}]}')
+          curl -fsS -H "Content-Type: application/json" -d "$payload" "$WEBHOOK"

@@ -1,0 +1,21 @@
+groups:
+  - name: teachua
+    rules:
+      - alert: BackendDown
+        expr: up{job="teachua-backend"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "TeachUA backend is down"
+      - alert: HighCpu
+        expr: 100 - (avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "VM CPU usage above 85%"
+      - alert: LowDisk
+        expr: node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"} < 0.10
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "Less than 10% disk space left"
