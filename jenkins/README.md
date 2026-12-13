@@ -2,7 +2,24 @@
 
 Jenkins стоїть на VM як системний сервіс (`vm/setup.sh`), порт 8081.
 
-## Перший запуск
+## Автоматичне налаштування (без майстра)
+
+Так налаштовано Jenkins у нашій VM:
+
+```bash
+sudo install -o jenkins -g jenkins -d /var/lib/jenkins/init.groovy.d
+sudo install -o jenkins -g jenkins -m 600 ~/teachua-devops/.env /var/lib/jenkins/teachua.env
+sudo cp jenkins/init-plugins.groovy /var/lib/jenkins/init.groovy.d/01-plugins.groovy
+sudo cp jenkins/init-job.groovy     /var/lib/jenkins/init.groovy.d/02-job.groovy
+sudo systemctl restart jenkins
+# після старту: прибрати копію .env і вимкнути скрипти
+sudo shred -u /var/lib/jenkins/teachua.env
+sudo mv /var/lib/jenkins/init.groovy.d /var/lib/jenkins/init.groovy.d.done
+```
+
+Вхід: користувач `admin`, пароль з `/var/lib/jenkins/secrets/initialAdminPassword`; потім змінити його в профілі.
+
+## Перший запуск вручну (альтернатива)
 
 1. Відкрити http://localhost:8081/ на Windows.
 2. Пароль розблокування: `sudo cat /var/lib/jenkins/secrets/initialAdminPassword` на VM.
