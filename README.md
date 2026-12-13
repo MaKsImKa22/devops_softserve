@@ -50,3 +50,5 @@ docker compose -f docker-compose.yml \
 - `.env` не комітиться, приклад у `.env.example`.
 - GitHub: secret `TEACHUA_ENV` і variable `DEPLOY_ENABLED=true` (deploy).
 - Jenkins: credential типу "Secret file" з id `teachua-env` (вміст `.env`).
+
+���� ��� ����.
