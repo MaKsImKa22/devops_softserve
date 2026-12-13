@@ -14,7 +14,6 @@
 | 4 | CI/CD на GitHub Actions | `.github/workflows/ci-cd.yml` |
 | 5 | Моніторинг: Prometheus + Grafana | `monitoring/` |
 | 6 | Створити віртуальну машину за допомогою Terraform | `terraform/` |
-| + | Бот у Discord про новий pull request (бонус) | `.github/workflows/pr-discord.yml` |
 
 ## Віртуальна машина
 
@@ -49,5 +48,5 @@ docker compose -f docker-compose.yml \
 ## Секрети
 
 - `.env` не комітиться, приклад у `.env.example`.
-- GitHub: secret `DISCORD_WEBHOOK_URL` (бот), `TEACHUA_ENV` і variable `DEPLOY_ENABLED=true` (deploy).
+- GitHub: secret `TEACHUA_ENV` і variable `DEPLOY_ENABLED=true` (deploy).
 - Jenkins: credential типу "Secret file" з id `teachua-env` (вміст `.env`).
